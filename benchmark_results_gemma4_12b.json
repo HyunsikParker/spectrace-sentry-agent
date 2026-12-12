@@ -1,0 +1,31 @@
+{
+  "backend": "local",
+  "sentry_active": true,
+  "baseline": {
+    "questions": 6,
+    "grounded_count": 6,
+    "errors_captured": 1,
+    "total_tool_calls": 43,
+    "total_llm_calls": 12,
+    "total_input_tokens": 6875,
+    "total_output_tokens": 3072,
+    "total_elapsed_ms": 285025.49
+  },
+  "optimized": {
+    "questions": 6,
+    "grounded_count": 6,
+    "errors_captured": 0,
+    "total_tool_calls": 11,
+    "total_llm_calls": 5,
+    "total_input_tokens": 805,
+    "total_output_tokens": 1280,
+    "total_elapsed_ms": 101048.46
+  },
+  "reduction_pct": {
+    "tool_calls": 74.4,
+    "llm_calls": 58.3,
+    "input_tokens": 88.3,
+    "output_tokens": 58.3,
+    "elapsed_ms": 64.5
+  }
+}

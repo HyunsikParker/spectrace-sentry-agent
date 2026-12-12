@@ -1,0 +1,44 @@
+[
+  {
+    "spec_id": "SPEC-101",
+    "clause": "4.2.1",
+    "title": "Session Heartbeat Timeout",
+    "body": "The client shall transmit a heartbeat frame every 15 seconds. If the gateway receives no heartbeat frame within 45 seconds (3 missed intervals), the gateway shall transition the session to EXPIRED and emit status code 4081."
+  },
+  {
+    "spec_id": "SPEC-101",
+    "clause": "4.2.2",
+    "title": "Session Resume Grace Window",
+    "body": "After entering EXPIRED state, a client presenting a valid resume token within 120 seconds may re-attach without full handshake re-authentication. Requests after 120 seconds must be rejected with code 4082."
+  },
+  {
+    "spec_id": "SPEC-101",
+    "clause": "5.1.0",
+    "title": "Payload Frame Limit",
+    "body": "Maximum uncompressed control frame payload size is 65536 bytes. Frames exceeding 65536 bytes shall be dropped immediately with error code 4130 and connection reset."
+  },
+  {
+    "spec_id": "SPEC-204",
+    "clause": "3.1.4",
+    "title": "Rate Limiter Token Bucket",
+    "body": "Each tenant API key is assigned a token bucket with burst capacity 60 requests and steady refill rate 10 requests per second. Exceeding the bucket returns HTTP 429 with Retry-After set to ceil(deficit / 10) seconds."
+  },
+  {
+    "spec_id": "SPEC-204",
+    "clause": "3.2.1",
+    "title": "Idempotency Key Retention",
+    "body": "Write endpoints accepting Idempotency-Key headers must cache the finalized HTTP status and response digest for 24 hours. Reusing an Idempotency-Key with a different request hash returns HTTP 422 with code IDEMPOTENCY_CONFLICT."
+  },
+  {
+    "spec_id": "SPEC-309",
+    "clause": "6.3.2",
+    "title": "Webhook Retry Backoff",
+    "body": "Failed webhook deliveries (HTTP 5xx or network timeout > 5 seconds) are retried up to 5 times using exponential backoff: 10s, 30s, 90s, 270s, and 810s. HTTP 4xx responses other than 408 and 429 are terminal and must not be retried."
+  },
+  {
+    "spec_id": "SPEC-309",
+    "clause": "6.4.0",
+    "title": "Webhook Signature Verification",
+    "body": "Every outbound webhook includes X-SpecTrace-Signature computed as HMAC-SHA256 over '<timestamp>.<raw_body>'. Receivers must reject timestamps older than 300 seconds to prevent replay attacks."
+  }
+]

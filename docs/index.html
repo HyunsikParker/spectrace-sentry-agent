@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SpecTrace — Sentry Agent Tracing Benchmark Explorer</title>
+  <style>
+    :root {
+      --bg: #f7f7f5;
+      --surface: #ffffff;
+      --ink: #16181d;
+      --muted: #5b616e;
+      --line: #e2e4e9;
+      --accent: #362d59;
+      --warn: #b42318;
+      --ok: #067647;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      color: var(--ink);
+      background: var(--bg);
+      line-height: 1.55;
+    }
+    .wrap { max-width: 1040px; margin: 0 auto; padding: 32px 20px 64px; }
+    header { border-bottom: 1px solid var(--line); padding-bottom: 20px; margin-bottom: 28px; }
+    h1 { margin: 0 0 8px; font-size: 28px; letter-spacing: -0.02em; }
+    .sub { color: var(--muted); margin: 0; font-size: 15px; }
+    .pill-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    .pill {
+      font-family: var(--mono);
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+    .kpi .label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi .val { font-size: 22px; font-weight: 700; margin: 4px 0; font-variant-numeric: tabular-nums; }
+    .kpi .delta { font-size: 12px; color: var(--ok); font-weight: 600; font-family: var(--mono); }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 20px;
+      margin-bottom: 24px;
+    }
+    .panel h2 { margin: 0 0 12px; font-size: 18px; }
+    .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 16px; }
+    .btn {
+      border: 1px solid var(--line);
+      background: var(--bg);
+      color: var(--ink);
+      padding: 7px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    select {
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 13px;
+      max-width: 100%;
+    }
+    .waterfall { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+    .span-row {
+      display: grid;
+      grid-template-columns: 230px 1fr 90px;
+      gap: 10px;
+      align-items: center;
+      font-family: var(--mono);
+      font-size: 12px;
+    }
+    @media (max-width: 680px) { .span-row { grid-template-columns: 1fr; } }
+    .bar-track {
+      height: 18px;
+      background: #eef0f4;
+      border-radius: 4px;
+      position: relative;
+      overflow: hidden;
+    }
+    .bar-fill { height: 100%; border-radius: 4px; position: absolute; top: 0; }
+    .op-agent { background: #362d59; }
+    .op-tool { background: #4c6ef5; }
+    .op-chat { background: #0ca678; }
+    .op-err { background: var(--warn); }
+    .shot {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      margin: 8px 0 18px;
+      display: block;
+    }
+    .cap { font-size: 13px; color: var(--muted); margin: 0 0 6px; }
+    pre {
+      background: #14171f;
+      color: #e6e9ef;
+      padding: 14px 16px;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-family: var(--mono);
+      font-size: 12.5px;
+    }
+    .tag-err { color: var(--warn); font-weight: 700; }
+    .tag-ok { color: var(--ok); font-weight: 700; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>SpecTrace — Sentry Agent Tracing Explorer</h1>
+      <p class="sub">Local open-weight specification verification agent (<code>google/gemma-4-12b-it</code> via <code>llama-server</code>) instrumented with Sentry SDK 3.1.0 AI Agent Tracing.</p>
+      <div class="pill-row">
+        <span class="pill">Model: google/gemma-4-12b-it (local Q4_0)</span>
+        <span class="pill">SDK: sentry-sdk 3.1.0</span>
+        <span class="pill">API cost: $0.00</span>
+        <span class="pill">Live Sentry runs: 12 (100 spans)</span>
+      </div>
+    </header>
+
+    <section class="kpi-grid">
+      <div class="kpi">
+        <div class="label">Total Latency (6 queries)</div>
+        <div class="val">285.0s &rarr; 101.0s</div>
+        <div class="delta">-64.5% wall-clock time</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Input Tokens</div>
+        <div class="val">6,875 &rarr; 805</div>
+        <div class="delta">-88.3% prompt tokens</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Tool Calls</div>
+        <div class="val">43 &rarr; 11</div>
+        <div class="delta">-74.4% execute_tool spans</div>
+      </div>
+      <div class="kpi">
+        <div class="label">LLM Calls</div>
+        <div class="val">12 &rarr; 5</div>
+        <div class="delta">-58.3% gen_ai.chat spans</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Unhandled Errors</div>
+        <div class="val">1 &rarr; 0</div>
+        <div class="delta">SPECTRACE-1 eliminated</div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Interactive Trace Waterfall Comparison</h2>
+      <div class="controls">
+        <button id="btn-base" class="btn active" type="button">Baseline (Buggy)</button>
+        <button id="btn-opt" class="btn" type="button">Optimized (Fixed)</button>
+        <select id="q-select" aria-label="Select benchmark query"></select>
+      </div>
+      <div id="q-meta" class="cap"></div>
+      <div id="waterfall" class="waterfall"></div>
+    </section>
+
+    <section class="panel">
+      <h2>Live Sentry Dashboard Screenshots</h2>
+      <p class="cap"><strong>1. Traces Overview:</strong> 6 baseline runs (~47.5s each) vs 6 optimized runs (~20.2s each, plus 0.08ms upfront guard for <code>SPEC-999</code>).</p>
+      <img class="shot" src="assets/sentry-traces-overview.png" alt="Sentry traces overview comparing baseline and optimized SpecTrace runs" />
+
+      <p class="cap"><strong>2. Baseline Waterfall:</strong> 3 redundant <code>search_specs</code> calls, 3 extra <code>extract_clause</code> calls, and 2 sequential <code>gen_ai.chat</code> calls.</p>
+      <img class="shot" src="assets/sentry-baseline-waterfall.png" alt="Sentry baseline trace waterfall showing duplicate tool calls and double LLM pass" />
+
+      <p class="cap"><strong>3. Optimized Waterfall:</strong> single scoped <code>search_specs</code>, single <code>gen_ai.chat</code>, and deterministic <code>verify_citation</code>.</p>
+      <img class="shot" src="assets/sentry-optimized-waterfall.png" alt="Sentry optimized trace waterfall showing 3-span pipeline" />
+    </section>
+
+    <section class="panel">
+      <h2>Reproduce Locally</h2>
+      <pre>git clone https://github.com/HyunsikParker/spectrace-sentry-agent.git
+cd spectrace-sentry-agent
+python3 -m venv .venv
+.venv/bin/pip install -e ".[dev]"
+.venv/bin/pytest -v
+
+# Set SENTRY_DSN in .env, then run offline replay or local llama-server:
+.venv/bin/python benchmark.py --backend offline
+.venv/bin/python benchmark.py --backend local --out benchmark_results_gemma4_12b.json</pre>
+    </section>
+  </div>
+
+  <script>
+    const QUERIES = [
+      {
+        id: "Q1 (SPEC-101)",
+        text: "Under SPEC-101, after how many seconds does a session expire and what status code is emitted?",
+        baseline: {
+          totalMs: 47530, inTok: 1146, outTok: 512, status: "grounded (slow)",
+          spans: [
+            { name: "gen_ai.invoke_agent [baseline]", cls: "op-agent", start: 0, dur: 47530 },
+            { name: "execute_tool search_specs (x3 loop)", cls: "op-tool", start: 0, dur: 60 },
+            { name: "execute_tool extract_clause (x3)", cls: "op-tool", start: 60, dur: 40 },
+            { name: "gen_ai.chat gemma-4-12b-it (pass 1)", cls: "op-chat", start: 100, dur: 23800 },
+            { name: "gen_ai.chat gemma-4-12b-it (pass 2)", cls: "op-chat", start: 23900, dur: 23600 },
+            { name: "execute_tool verify_citation", cls: "op-tool", start: 47500, dur: 30 }
+          ]
+        },
+        optimized: {
+          totalMs: 20490, inTok: 161, outTok: 256, status: "grounded",
+          spans: [
+            { name: "gen_ai.invoke_agent [optimized]", cls: "op-agent", start: 0, dur: 20490 },
+            { name: "execute_tool search_specs (top_k=1)", cls: "op-tool", start: 0, dur: 15 },
+            { name: "gen_ai.chat gemma-4-12b-it (single)", cls: "op-chat", start: 15, dur: 20455 },
+            { name: "execute_tool verify_citation", cls: "op-tool", start: 20470, dur: 20 }
+          ]
+        }
+      },
+      {
+        id: "Q6 (SPEC-999 missing spec)",
+        text: "Under SPEC-999, what is the maximum TLS certificate rotation window?",
+        baseline: {
+          totalMs: 47430, inTok: 1145, outTok: 512, status: "LookupError SPECTRACE-1 + wasted 2 LLM calls",
+          spans: [
+            { name: "gen_ai.invoke_agent [baseline]", cls: "op-agent", start: 0, dur: 47430 },
+            { name: "execute_tool search_specs (x3 loop)", cls: "op-tool", start: 0, dur: 50 },
+            { name: "execute_tool extract_clause SPEC-999 [ERROR]", cls: "op-err", start: 50, dur: 40 },
+            { name: "execute_tool extract_clause (x3)", cls: "op-tool", start: 90, dur: 40 },
+            { name: "gen_ai.chat gemma-4-12b-it (wasted pass 1)", cls: "op-chat", start: 130, dur: 23650 },
+            { name: "gen_ai.chat gemma-4-12b-it (wasted pass 2)", cls: "op-chat", start: 23780, dur: 23620 },
+            { name: "execute_tool verify_citation", cls: "op-tool", start: 47400, dur: 30 }
+          ]
+        },
+        optimized: {
+          totalMs: 0.08, inTok: 0, outTok: 0, status: "clean upfront refusal (0 LLM calls, 0 errors)",
+          spans: [
+            { name: "gen_ai.invoke_agent [optimized]", cls: "op-agent", start: 0, dur: 0.08 },
+            { name: "execute_tool validate_spec_id (SPEC-999)", cls: "op-tool", start: 0, dur: 0.08 }
+          ]
+        }
+      }
+    ];
+
+    let currentMode = "baseline";
+    const sel = document.getElementById("q-select");
+    QUERIES.forEach((q, i) => {
+      const opt = document.createElement("option");
+      opt.value = i;
+      opt.textContent = `${q.id}: ${q.text}`;
+      sel.appendChild(opt);
+    });
+
+    function render() {
+      const q = QUERIES[Number(sel.value)];
+      const run = q[currentMode];
+      const meta = document.getElementById("q-meta");
+      const statusCls = run.status.includes("ERROR") || run.status.includes("LookupError") ? "tag-err" : "tag-ok";
+      meta.innerHTML = `Mode: <strong>${currentMode}</strong> &middot; Duration: <strong>${run.totalMs >= 1000 ? (run.totalMs/1000).toFixed(2) + " s" : run.totalMs + " ms"}</strong> &middot; Input tokens: <strong>${run.inTok}</strong> &middot; Output tokens: <strong>${run.outTok}</strong> &middot; Outcome: <span class="${statusCls}">${run.status}</span>`;
+      const wf = document.getElementById("waterfall");
+      wf.innerHTML = "";
+      const scale = Math.max(run.totalMs, 0.08);
+      run.spans.forEach(s => {
+        const row = document.createElement("div");
+        row.className = "span-row";
+        const leftPct = (s.start / scale) * 100;
+        const widthPct = Math.max(1.2, (s.dur / scale) * 100);
+        const durLabel = s.dur >= 1000 ? (s.dur / 1000).toFixed(2) + "s" : s.dur + "ms";
+        row.innerHTML = `<div>${s.name}</div><div class="bar-track"><div class="bar-fill ${s.cls}" style="left:${leftPct}%;width:${Math.min(100 - leftPct, widthPct)}%"></div></div><div style="text-align:right">${durLabel}</div>`;
+        wf.appendChild(row);
+      });
+    }
+
+    document.getElementById("btn-base").onclick = () => {
+      currentMode = "baseline";
+      document.getElementById("btn-base").classList.add("active");
+      document.getElementById("btn-opt").classList.remove("active");
+      render();
+    };
+    document.getElementById("btn-opt").onclick = () => {
+      currentMode = "optimized";
+      document.getElementById("btn-opt").classList.add("active");
+      document.getElementById("btn-base").classList.remove("active");
+      render();
+    };
+    sel.onchange = render;
+    render();
+  </script>
+</body>
+</html>
